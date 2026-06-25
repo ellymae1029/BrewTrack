@@ -1,24 +1,72 @@
 <?php
 namespace App\Controllers;
 
-abstract class Controller {
-    
-    // Helper function to render views
-    protected function render($viewName, $data = []) {
-        // 1. Extract data array into variables 
-        // (e.g., ['title' => 'Home'] becomes $title = 'Home')
+use App\Helpers\Url;
+
+abstract class Controller
+{
+    protected function render(string $viewName, array $data = []): void
+    {
         extract($data);
 
-        // 2. Start Output Buffering (Capture everything)
         ob_start();
-        
-        // 3. Include the specific page view
-        include __DIR__ . "/../views/{$viewName}.php";
-        
-        // 4. Save the captured HTML into $content and stop buffering
+        include __DIR__ . "/../Views/{$viewName}.php";
         $content = ob_get_clean();
 
-        // 5. Include the master layout (which uses the $content variable)
-        include __DIR__ . "/../views/layouts/main.php";
+        include __DIR__ . "/../Views/layouts/main.php";
+    }
+
+    protected function redirect(string $path): void
+    {
+        header('Location: ' . Url::to($path));
+        exit;
+    }
+
+    protected function json(array $data, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode($data);
+        exit;
+    }
+
+    protected function flash(string $message, string $type = 'success'): void
+    {
+        $_SESSION['flash'] = $message;
+        $_SESSION['flash_type'] = $type;
+    }
+
+    protected function requireAuth(): array
+    {
+        if (!isset($_SESSION['user_id'])) {
+            $this->redirect('login');
+        }
+
+        return [
+            'id' => $_SESSION['user_id'],
+            'name' => $_SESSION['user_name'] ?? '',
+            'email' => $_SESSION['user_email'] ?? '',
+            'role' => $_SESSION['user_role'] ?? 'staff',
+        ];
+    }
+
+    protected function requireRole(array $roles): array
+    {
+        $user = $this->requireAuth();
+
+        if (!in_array($user['role'], $roles, true)) {
+            http_response_code(403);
+            $this->flash('You do not have permission to access this page.', 'error');
+            $this->redirect('dashboard');
+        }
+
+        return $user;
+    }
+
+    protected function isApiRequest(): bool
+    {
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        return str_contains($accept, 'application/json')
+            || str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json');
     }
 }

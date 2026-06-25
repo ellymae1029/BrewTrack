@@ -31,7 +31,7 @@ if (!empty($basePath)) {
 // If the app is reached via the public directory redirect, normalize the URI.
 $uri = preg_replace('#^public/?#', '', $uri);
 
-if ($uri === '' || $uri === 'index.php') { $uri = 'home'; }
+if ($uri === '' || $uri === 'index.php') { $uri = 'dashboard'; }
 
 $method = $_SERVER['REQUEST_METHOD'];
 
