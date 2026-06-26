@@ -57,7 +57,6 @@ $base = Url::basePath();
             <h3>Confirm deletion</h3>
             <p id="deleteModalText">This action cannot be undone.</p>
             <form id="deleteForm" method="POST">
-                <input type="hidden" name="_method" value="DELETE">
                 <div class="modal-btns">
                     <button type="button" id="cancelDelete" class="btn btn-secondary">Cancel</button>
                     <button type="submit" id="confirmDelete" class="btn btn-danger">Confirm</button>

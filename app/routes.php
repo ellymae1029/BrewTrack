@@ -11,17 +11,19 @@ $router->post('login', 'AuthController@login');
 $router->post('register', 'AuthController@register');
 $router->get('logout', 'AuthController@logout');
 
-// Users (Admin)
-$router->get('users', 'UserController@index');
-$router->post('users', 'UserController@store');
-$router->post('users/{id}/update', 'UserController@update');
-$router->post('users/{id}/delete', 'UserController@destroy');
-
 // Inventory
 $router->get('inventory', 'InventoryController@index');
 $router->post('inventory', 'InventoryController@store');
 $router->post('inventory/{id}/update', 'InventoryController@update');
 $router->post('inventory/{id}/delete', 'InventoryController@destroy');
+$router->delete('inventory/{id}/delete', 'InventoryController@destroy');
+
+// Users (Admin)
+$router->get('users', 'UserController@index');
+$router->post('users', 'UserController@store');
+$router->post('users/{id}/update', 'UserController@update');
+$router->post('users/{id}/delete', 'UserController@destroy');
+$router->delete('users/{id}/delete', 'UserController@destroy');
 
 // Shipments
 $router->get('shipments', 'ShipmentController@index');
